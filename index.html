@@ -4,17 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Artículos sometidos vs. publicados Q1+Q2 — Mundo y Colombia (2000–2026)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ancizar+Sans:wght@400;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="data/series.js"></script>
 <style>
+  /* UI tokens follow the LIA UNAL site (lia.manizales.unal.edu.co): green #466b3f, navy #0b1f3a, slate text. */
   :root {
-    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e6e6e6; --border: #dcdcdc;
-    --accent: #257de0;
+    --page: #f6f7f2; --surface: #ffffff; --head: #0b1f3a; --ink: #1e293b; --ink2: #475569; --grid: #e4e9e1; --border: #d8e2d5;
+    --accent: #466b3f; --on-accent: #ffffff;
+    /* Series palette (validated categorical slots 1-8 + two earth extensions), light steps. */
+    --s0: #257de0; --s1: #f47230; --s2: #00b894; --s3: #f2a600; --s4: #ee7fac;
+    --s5: #008a17; --s6: #6a4ce2; --s7: #ec4647; --s8: #8c6d46; --s9: #5b6b7b;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #2c2c2c; --border: #333; --accent: #338ced; }
+    :root {
+      --page: #0b1420; --surface: #13202f; --head: #eef2ea; --ink: #eef2ea; --ink2: #a3b3a6; --grid: #24344a; --border: #2c3e52;
+      --accent: #8db35f; --on-accent: #0b1420;
+      /* Same hues stepped for the dark surface (validated against #13202f). */
+      --s0: #338ced; --s1: #e76624; --s2: #00a888; --s3: #d28e05; --s4: #e24d8b;
+      --s5: #0aac23; --s6: #9887ef; --s7: #eb6263; --s8: #a8865a; --s9: #8796a8;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 "Ancizar Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  h1, h2 { color: var(--head); font-weight: 700; }
   main { max-width: 1320px; margin: 0 auto; padding: 32px 20px 64px; }
   h1 { font-size: 1.6rem; margin: 0 0 6px; }
   h2 { font-size: 1.25rem; margin: 0 0 4px; }
@@ -25,7 +41,7 @@
   .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .seg button { background: transparent; color: var(--ink); border: 0; padding: 7px 12px; font: inherit; font-size: .88rem; cursor: pointer; border-right: 1px solid var(--border); }
   .seg button:last-child { border-right: 0; }
-  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
   .seg button:disabled { opacity: .4; cursor: not-allowed; }
   .ctl-label { font-size: .8rem; color: var(--ink2); margin-right: 6px; text-transform: uppercase; letter-spacing: .04em; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 4px 0 12px; }
@@ -44,8 +60,13 @@
   .tablewrap { overflow-x: auto; }
   .note { margin-top: 18px; font-size: .85rem; color: var(--ink2); border-left: 3px solid var(--border); padding: 4px 0 4px 14px; }
   .note strong { color: var(--ink); }
+  .pending { padding: 18px; border: 1px dashed var(--border); border-radius: 8px; color: var(--ink2); }
   .banner { font-size: .85rem; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 8px; padding: 10px 14px; margin-bottom: 28px; }
-  footer { color: var(--ink2); font-size: .8rem; }
+  .sources { color: var(--ink2); font-size: .8rem; margin: 0 0 36px; }
+  footer.credit { text-align: center; color: var(--ink2); font-size: .9rem; border-top: 1px solid var(--border); padding-top: 28px; }
+  footer.credit p { margin: 0; }
+  footer.credit img { display: block; width: 128px; height: auto; margin: 12px auto; border-radius: 8px; }
+  @media (prefers-color-scheme: dark) { footer.credit img { background: #ffffff; padding: 6px; } }
   .tablewrap { position: relative; }
   .tablewrap td:first-child, .tablewrap th:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
   .scroll-hint { display: none; font-size: .76rem; color: var(--ink2); margin: 16px 0 -14px; }
@@ -66,22 +87,27 @@
     .scroll-hint { display: block; }
   }
 </style>
-</head>
 <body>
 <main>
   <h1>Artículos sometidos (est.) vs. publicados en revistas Q1+Q2, 2000–2026</h1>
-  <p class="lede">Top 10 áreas del conocimiento (clasificación Scopus ASJC) a nivel mundial y para Colombia. Datos consolidados 2000–2023; 2024–2026 es proyección (línea punteada).</p>
-  <div class="banner"><strong>Datos modelados.</strong> Las series de publicados son aproximaciones de órdenes de magnitud calibradas a SCImago SJR / Scopus (no una extracción registro a registro), y los sometidos se reconstruyen dividiendo por tasas de aceptación promedio supuestas. Úselas para comparar tendencias y escalas, no como cifras oficiales.</div>
+  <p class="lede">Top 10 áreas del conocimiento (Scopus ASJC) a nivel mundial y para Colombia. Publicados <strong>medidos</strong>: años completos 2000–2025 y <span data-part="long"></span> de 2026, comparado con <span data-part="long"></span> de 2025.</p>
+  <div class="banner"><strong>Qué es medido y qué es estimado.</strong> Los <strong>publicados</strong> son conteos reales: SCImago SJR / Scopus (mundo, años completos) y OpenAlex (Colombia, y periodos parciales). Los <strong>sometidos</strong> no existen en ninguna fuente pública: se estiman como publicados ÷ una tasa de aceptación supuesta por disciplina. El punto 2026 es <strong>parcial (<span data-part="long"></span>)</strong>; compárelo solo con <span data-part="long"></span> de 2025. <span data-f="lag"></span></div>
 
   <section class="card" id="world"></section>
   <section class="card" id="colombia"></section>
 
-  <footer>Fuentes de referencia: SCImago Journal &amp; Country Rank (SJR), Scopus ASJC. Construcción: Chart.js 4. Código abierto en el repositorio de este sitio.</footer>
+  <p class="sources" data-f="sources"></p>
+  <footer class="credit">
+    <p>Elaborado con agentes de IA</p>
+    <a href="https://lia.manizales.unal.edu.co/"><img src="assets/lia-logo.webp" width="420" height="420" alt="Laboratorio de Inteligencia Artificial — UNAL"></a>
+    <p><a href="https://lia.manizales.unal.edu.co/">https://lia.manizales.unal.edu.co/</a></p>
+  </footer>
 </main>
 
 <template id="tpl">
   <h2 data-f="title"></h2>
   <p class="sub" data-f="subtitle"></p>
+  <div data-f="body">
   <div class="controls">
     <div><span class="ctl-label">Vista</span>
       <div class="seg" data-g="view">
@@ -97,83 +123,100 @@
       </div></div>
     <div data-f="cutbox" hidden><span class="ctl-label">Corte</span>
       <div class="seg" data-g="cut">
-        <button data-v="2023" aria-pressed="true">2023 consolidado</button>
-        <button data-v="2026" aria-pressed="false">2026 estimado</button>
+        <button data-v="year" aria-pressed="true">2025 (año completo)</button>
+        <button data-v="part" aria-pressed="false">2026 <span data-part="long"></span></button>
       </div></div>
   </div>
   <div class="legend" data-f="legend"></div>
   <p class="hint">Clic en un área para ocultarla/mostrarla · doble clic para aislarla.</p>
   <div class="chart-wrap"><canvas></canvas></div>
-  <p class="scroll-hint">Desliza la tabla horizontalmente para ver 2023, 2026 y CAGR →</p>
+  <p class="scroll-hint">Desliza la tabla horizontalmente para ver 2025, <span data-part="long"></span> y CAGR →</p>
   <div class="tablewrap"><table data-f="table"></table></div>
+  </div>
   <div class="note" data-f="note"></div>
 </template>
 
 <script>
-const YEARS = Array.from({ length: 27 }, (_, i) => 2000 + i);   // 2000..2026
-const LAST_REAL = 2023;
-const IDX_LAST_REAL = LAST_REAL - 2000;
-const DRIFT_PP = 3;            // acceptance hardening, percentage points 2000 -> 2026
+const DATA = window.SERIES;
+const YEARS = DATA.years;                          // full years, 2000..2025
+const LAST = YEARS[YEARS.length - 1];
+const K_LAST = YEARS.length - 1;
+const [P_PREV, P_CUR] = DATA.partials;             // e.g. '2025-M11', '2026-M11'
+const PART_YEAR = +P_CUR.slice(0, 4);
+const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const PART_LONG = `enero–${MONTHS[DATA.partial_month - 1]}`;               // "enero–noviembre"
+const PART_SHORT = `ene–${MONTHS[DATA.partial_month - 1].slice(0, 3)}`;    // "ene–nov"
+const DRIFT_PP = 3;            // assumed acceptance hardening, percentage points 2000 -> 2026
+const CO_OFFSET_PP = 3;        // assumed lower effective acceptance for Colombian submissions
+
+const AREA_ES = {
+  'Agricultural and Biological Sciences': 'Ciencias Agrícolas y Biológicas',
+  'Arts and Humanities': 'Artes y Humanidades',
+  'Biochemistry, Genetics and Molecular Biology': 'Bioquímica, Genética y Biología Molecular',
+  'Business, Management and Accounting': 'Negocios, Gestión y Contabilidad',
+  'Chemical Engineering': 'Ingeniería Química',
+  'Chemistry': 'Química',
+  'Computer Science': 'Ciencias de la Computación',
+  'Decision Sciences': 'Ciencias de la Decisión',
+  'Dentistry': 'Odontología',
+  'Earth and Planetary Sciences': 'Ciencias de la Tierra y Planetarias',
+  'Economics, Econometrics and Finance': 'Economía, Econometría y Finanzas',
+  'Energy': 'Energía',
+  'Engineering': 'Ingeniería',
+  'Environmental Science': 'Ciencias Ambientales',
+  'Health Professions': 'Profesiones de la Salud',
+  'Immunology and Microbiology': 'Inmunología y Microbiología',
+  'Materials Science': 'Ciencia de Materiales',
+  'Mathematics': 'Matemáticas',
+  'Medicine': 'Medicina',
+  'Multidisciplinary': 'Multidisciplinar',
+  'Neuroscience': 'Neurociencia',
+  'Nursing': 'Enfermería',
+  'Pharmacology, Toxicology and Pharmaceutics': 'Farmacología, Toxicología y Farmacéutica',
+  'Physics and Astronomy': 'Física y Astronomía',
+  'Psychology': 'Psicología',
+  'Social Sciences': 'Ciencias Sociales',
+  'Veterinary': 'Veterinaria',
+};
+// Assumed mean Q1+Q2 acceptance rate (%) in 2000, by area (world reference). Not measured.
+const RATE_2000 = {
+  'Medicine': 22, 'Computer Science': 27, 'Engineering': 26, 'Social Sciences': 18,
+  'Biochemistry, Genetics and Molecular Biology': 24, 'Environmental Science': 28, 'Materials Science': 31,
+  'Physics and Astronomy': 34, 'Chemistry': 32, 'Agricultural and Biological Sciences': 27,
+  'Chemical Engineering': 30, 'Mathematics': 30, 'Earth and Planetary Sciences': 32, 'Energy': 28,
+  'Arts and Humanities': 20, 'Business, Management and Accounting': 15, 'Psychology': 22,
+  'Economics, Econometrics and Finance': 13, 'Immunology and Microbiology': 25, 'Neuroscience': 25,
+  'Pharmacology, Toxicology and Pharmaceutics': 25, 'Health Professions': 30, 'Nursing': 25,
+  'Decision Sciences': 22, 'Dentistry': 30, 'Veterinary': 30, 'Multidisciplinary': 15,
+};
 
 // Categorical palette (validated reference slots 1-8, plus two neutral-earth extensions).
 // Ten series exceed the 8-slot palette, so every series also carries a distinct point shape.
-const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#8c6d46','#5b6b7b'];
+// Colors live in CSS (--s0..--s9) so light and dark modes each use their validated steps.
+const color = i => cssVar(`--s${i}`);
 const SHAPES = ['circle','rect','triangle','rectRot','star','crossRot','rectRounded','circle','rect','triangle'];
 
-// Anchors: Q1+Q2 published articles in 2000 and 2023, acceptance rate (%) in 2000.
-// `covid` adds a temporary 2020-2021 bump (mostly Medicine / Biochemistry).
-const WORLD = [
-  { area: 'Medicina',                                 p0: 165000, p23: 470000, r0: 22, covid: 0.07 },
-  { area: 'Ciencias de la Computación',               p0:  22000, p23: 210000, r0: 27 },
-  { area: 'Ingeniería',                               p0:  45000, p23: 290000, r0: 26 },
-  { area: 'Ciencias Sociales',                        p0:  18000, p23: 150000, r0: 18 },
-  { area: 'Bioquímica, Genética y Biología Molecular', p0:  85000, p23: 230000, r0: 24, covid: 0.04 },
-  { area: 'Ciencias Ambientales',                     p0:  14000, p23: 160000, r0: 28 },
-  { area: 'Ciencia de Materiales',                    p0:  30000, p23: 230000, r0: 31 },
-  { area: 'Física y Astronomía',                      p0:  70000, p23: 170000, r0: 34 },
-  { area: 'Química',                                  p0:  60000, p23: 190000, r0: 32 },
-  { area: 'Ciencias Agrícolas y Biológicas',          p0:  35000, p23: 150000, r0: 27 },
-];
-const COLOMBIA = [
-  { area: 'Medicina',                                 p0: 180, p23: 3200, r0: 21, covid: 0.08 },
-  { area: 'Ciencias Agrícolas y Biológicas',          p0: 120, p23: 2100, r0: 23 },
-  { area: 'Ciencias Sociales',                        p0:  20, p23: 1700, r0: 17 },
-  { area: 'Ingeniería',                               p0:  40, p23: 1600, r0: 22 },
-  { area: 'Ciencias de la Computación',               p0:  15, p23: 1300, r0: 24 },
-  { area: 'Bioquímica, Genética y Biología Molecular', p0:  70, p23: 1200, r0: 22, covid: 0.04 },
-  { area: 'Ciencias Ambientales',                     p0:  30, p23: 1100, r0: 25 },
-  { area: 'Química',                                  p0:  60, p23:  900, r0: 26 },
-  { area: 'Física y Astronomía',                      p0:  80, p23:  800, r0: 30 },
-  { area: 'Ciencia de Materiales',                    p0:  35, p23:  700, r0: 27 },
-];
+const rateFor = (area, year, offsetPp) =>
+  ((RATE_2000[area] ?? 25) - offsetPp - DRIFT_PP * (year - 2000) / (PART_YEAR - 2000)) / 100;
 
-// Deterministic pseudo-noise so the page is reproducible.
-function noise(i, y) { return Math.sin(i * 12.9898 + y * 78.233) * 0.025; }
-
-function buildSeries(spec) {
-  return spec.map((s, i) => {
-    const pub = [], rate = [], sub = [];
-    YEARS.forEach((y, k) => {
-      let v;
-      if (y <= LAST_REAL) {
-        v = s.p0 * Math.pow(s.p23 / s.p0, k / IDX_LAST_REAL);
-        if (k > 0 && k < IDX_LAST_REAL) v *= 1 + noise(i, y);
-        if (s.covid && (y === 2020 || y === 2021)) v *= 1 + s.covid * (y === 2020 ? 1 : 0.6);
-      } else {
-        // projection: last-5-year CAGR damped by 15 %
-        const g = Math.pow(pub[IDX_LAST_REAL] / pub[IDX_LAST_REAL - 5], 1 / 5) - 1;
-        v = pub[k - 1] * (1 + g * 0.85);
-      }
-      const r = (s.r0 - DRIFT_PP * k / (YEARS.length - 1)) / 100;
-      pub.push(Math.round(v)); rate.push(r); sub.push(Math.round(v / r));
-    });
-    return { ...s, pub, rate, sub, color: COLORS[i], shape: SHAPES[i] };
+function buildSeries(scope, offsetPp) {
+  return scope.areas.map((a, i) => {
+    const rate = YEARS.map(y => rateFor(a.area, y, offsetPp));
+    const ratePart = { [P_PREV]: rateFor(a.area, +P_PREV.slice(0, 4), offsetPp), [P_CUR]: rateFor(a.area, PART_YEAR, offsetPp) };
+    const est = (v, r) => (v == null ? null : Math.round(v / r));
+    return {
+      area: AREA_ES[a.area] || a.area, pub: a.pub, rate, sub: a.pub.map((v, k) => est(v, rate[k])),
+      ytd: a.ytd, ratePart, ytdSub: { [P_PREV]: est(a.ytd[P_PREV], ratePart[P_PREV]), [P_CUR]: est(a.ytd[P_CUR], ratePart[P_CUR]) },
+      i, get color() { return color(i); }, shape: SHAPES[i],
+    };
   });
 }
 
-const fmt = n => n.toLocaleString('es-CO', { maximumFractionDigits: 0 });
-const pct = (x, d = 1) => (x * 100).toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' %';
-const cagr = (a, b, n) => Math.pow(b / a, 1 / n) - 1;
+const fmt = n => (n == null ? '—' : n.toLocaleString('es-CO', { maximumFractionDigits: 0 }));
+const pct = (x, d = 1) => (x == null || !isFinite(x) ? '—' : (x * 100).toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' %');
+const signed = x => (x == null || !isFinite(x) ? '—' : (x >= 0 ? '+' : '') + pct(x));
+const cagr = (a, b, n) => (a && b ? Math.pow(b / a, 1 / n) - 1 : null);
+const growth = (a, b) => (a && b != null ? b / a - 1 : null);
 const narrow = () => innerWidth <= 720;
 const short = n => Math.abs(n) >= 1e6 ? (n / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' M'
   : Math.abs(n) >= 1e3 ? (n / 1e3).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' k' : fmt(n);
@@ -189,15 +232,23 @@ function mount(rootId, cfg) {
   $('title').textContent = cfg.title;
   $('subtitle').textContent = cfg.subtitle;
   $('note').innerHTML = cfg.note;
+  if (!cfg.scope.available) {
+    $('body').innerHTML = `<p class="pending">${cfg.pending}</p>`;
+    return;
+  }
 
-  const series = buildSeries(cfg.spec);
-  const state = { view: 'sub', scale: 'lin', cut: '2023', hidden: new Set() };
+  const hasPart = cfg.scope.partial_available;
+  const series = buildSeries(cfg.scope, cfg.offsetPp);
+  const state = { view: 'sub', scale: 'lin', cut: 'year', hidden: new Set() };
+  const K_PART = YEARS.length;                      // x index of the Jan-Jun 2026 point
+  const labels = YEARS.map(String).concat(hasPart ? [`${PART_YEAR} ${PART_SHORT}`] : []);
+  if (!hasPart) $('cutbox').querySelector('[data-v="part"]').disabled = true;
 
   // ---- legend
   const legend = $('legend');
   series.forEach((s, i) => {
     const b = document.createElement('button');
-    b.innerHTML = `<span class="sw" style="background:${s.color}"></span>${s.area}`;
+    b.innerHTML = `<span class="sw" style="background:var(--s${i})"></span>${s.area}`;
     b.title = 'Clic: ocultar/mostrar · Doble clic: aislar';
     let t;
     b.addEventListener('click', () => { clearTimeout(t); t = setTimeout(() => toggle(i), 220); });
@@ -226,18 +277,15 @@ function mount(rootId, cfg) {
   }));
 
   // ---- table
-  const rows = series.map(s => {
-    const k0 = 0, k23 = IDX_LAST_REAL, k26 = YEARS.length - 1;
-    return `<tr><td><span class="sw" style="background:${s.color}"></span>${s.area}</td>
-      <td>${fmt(s.sub[k0])}</td><td>${fmt(s.pub[k0])}</td>
-      <td>${fmt(s.sub[k23])}</td><td>${fmt(s.pub[k23])}</td>
-      <td>${fmt(s.sub[k26])}</td><td>${fmt(s.pub[k26])}</td>
-      <td>${pct(s.rate[k0])} → ${pct(s.rate[k23])}</td>
-      <td>${pct(cagr(s.sub[k0], s.sub[k23], 23))}</td><td>${pct(cagr(s.pub[k0], s.pub[k23], 23))}</td></tr>`;
-  }).join('');
+  const rows = series.map(s => `<tr><td><span class="sw" style="background:var(--s${s.i})"></span>${s.area}</td>
+      <td>${fmt(s.sub[0])}</td><td>${fmt(s.pub[0])}</td>
+      <td>${fmt(s.sub[K_LAST])}</td><td>${fmt(s.pub[K_LAST])}</td>
+      <td>${fmt(s.ytd[P_PREV])}</td><td>${fmt(s.ytd[P_CUR])}</td><td>${signed(growth(s.ytd[P_PREV], s.ytd[P_CUR]))}</td>
+      <td>${pct(s.rate[0])} → ${pct(s.rate[K_LAST])}</td>
+      <td>${pct(cagr(s.sub[0], s.sub[K_LAST], K_LAST))}</td><td>${pct(cagr(s.pub[0], s.pub[K_LAST], K_LAST))}</td></tr>`).join('');
   $('table').innerHTML = `<thead>
-      <tr><th rowspan="2">Área ASJC</th><th colspan="2">2000</th><th colspan="2">2023</th><th colspan="2">2026 (est.)</th><th rowspan="2">Tasa aceptación<br>ref. 2000 → 2023</th><th colspan="2">CAGR 2000–2023</th></tr>
-      <tr><th>Sometidos</th><th>Publicados</th><th>Sometidos</th><th>Publicados</th><th>Sometidos</th><th>Publicados</th><th>Sometidos</th><th>Publicados</th></tr>
+      <tr><th rowspan="2">Área ASJC</th><th colspan="2">2000</th><th colspan="2">${LAST}</th><th colspan="3">Publicados ${PART_LONG}</th><th rowspan="2">Tasa aceptación<br>supuesta 2000 → ${LAST}</th><th colspan="2">CAGR 2000–${LAST}</th></tr>
+      <tr><th>Sometidos</th><th>Publicados</th><th>Sometidos</th><th>Publicados</th><th>${P_PREV.slice(0, 4)}</th><th>${PART_YEAR}</th><th>Var.</th><th>Sometidos</th><th>Publicados</th></tr>
     </thead><tbody>${rows}</tbody>`;
 
   // ---- chart
@@ -246,23 +294,29 @@ function mount(rootId, cfg) {
 
   function lineConfig() {
     const key = state.view;            // 'sub' | 'pub'
+    const idx = state.scale === 'idx';
     const datasets = series.map((s, i) => {
       const raw = s[key];
-      const data = state.scale === 'idx' ? raw.map(v => v / raw[0] * 100) : raw;
+      let data = idx ? raw.map(v => (v == null ? null : v / raw[0] * 100)) : raw.slice();
+      // The Jan-Jun point is partial: shown unconnected, and left out of the index view.
+      if (hasPart) data = data.concat([idx ? null : (key === 'sub' ? s.ytdSub : s.ytd)[P_CUR]]);
       return {
         label: s.area, data, hidden: state.hidden.has(i),
         borderColor: s.color, backgroundColor: s.color, borderWidth: 2,
-        pointStyle: s.shape, pointRadius: 0, pointHoverRadius: 6,
-        pointBorderColor: cssVar('--surface'), pointBorderWidth: 2, tension: 0.15,
-        segment: { borderDash: c => (c.p1DataIndex > IDX_LAST_REAL ? [5, 4] : undefined) },
+        pointStyle: s.shape, pointHoverRadius: 6, tension: 0.15,
+        pointRadius: c => (c.dataIndex === K_PART ? 5 : 0),
+        pointBackgroundColor: c => (c.dataIndex === K_PART ? cssVar('--surface') : s.color),
+        pointBorderColor: c => (c.dataIndex === K_PART ? s.color : cssVar('--surface')),
+        pointBorderWidth: 2,
+        segment: { borderColor: c => (c.p1DataIndex === K_PART ? 'transparent' : undefined) },
         _s: s,
       };
     });
-    const yTitle = state.scale === 'idx' ? 'Índice (2000 = 100)'
-      : key === 'sub' ? 'Artículos sometidos estimados por año' : 'Artículos publicados Q1+Q2 por año';
+    const yTitle = idx ? 'Índice (2000 = 100)'
+      : key === 'sub' ? 'Artículos sometidos estimados por año' : `${cfg.unit} publicados Q1+Q2 por año`;
     return {
       type: 'line',
-      data: { labels: YEARS.map(String), datasets },
+      data: { labels, datasets },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
         interaction: { mode: 'index', intersect: false },
@@ -270,24 +324,29 @@ function mount(rootId, cfg) {
           legend: { display: false },
           tooltip: {
             itemSort: (a, b) => b.parsed.y - a.parsed.y,
-            filter: it => !it.dataset.hidden,
+            filter: it => !it.dataset.hidden && it.parsed.y != null,
             callbacks: {
-              title: it => `${it[0].label}${+it[0].label > LAST_REAL ? ' (proyección)' : ''}`,
+              title: it => (it[0].dataIndex === K_PART ? `${PART_YEAR}: ${PART_LONG} (parcial, medido)` : it[0].label),
               label: it => {
                 const s = it.dataset._s, k = it.dataIndex;
-                const head = state.scale === 'idx' ? `índice ${fmt(it.parsed.y)} · ` : '';
+                if (k === K_PART) {
+                  const g = signed(growth(s.ytd[P_PREV], s.ytd[P_CUR]));
+                  return narrow() ? ` ${s.area}: ${fmt(s.ytdSub[P_CUR])} / ${fmt(s.ytd[P_CUR])} (${g})`
+                    : ` ${s.area}: sometidos ${fmt(s.ytdSub[P_CUR])} · publicados ${fmt(s.ytd[P_CUR])} · vs. ${PART_SHORT} ${P_PREV.slice(0, 4)}: ${fmt(s.ytd[P_PREV])} (${g})`;
+                }
+                const head = idx ? `índice ${fmt(it.parsed.y)} · ` : '';
                 if (narrow()) return ` ${s.area}: ${fmt(s.sub[k])} / ${fmt(s.pub[k])} (${pct(s.rate[k], 0)})`;
-                return ` ${s.area}: ${head}sometidos ${fmt(s.sub[k])} · publicados ${fmt(s.pub[k])} · aceptación ${pct(s.rate[k])}`;
+                return ` ${s.area}: ${head}sometidos ${fmt(s.sub[k])} · publicados ${fmt(s.pub[k])} · aceptación sup. ${pct(s.rate[k])}`;
               },
             },
           },
-          projBand: {},
+          partBand: { on: hasPart, k: K_PART },
         },
         scales: {
           x: { grid: { display: false }, ticks: { color: cssVar('--ink2'), maxRotation: 0, autoSkip: true, autoSkipPadding: 14 } },
           y: {
             type: state.scale === 'log' ? 'logarithmic' : 'linear',
-            beginAtZero: state.scale === 'lin',
+            beginAtZero: state.scale === 'lin', grace: hasPart ? '8%' : 0,   // headroom for the partial-band label
             title: { display: !narrow(), text: yTitle, color: cssVar('--ink2') },
             grid: { color: cssVar('--grid') }, border: { display: false },
             ticks: { color: cssVar('--ink2'), callback: v => (state.scale === 'log' && !/^[125]/.test(String(v))) ? '' : axisFmt(v) },
@@ -298,18 +357,22 @@ function mount(rootId, cfg) {
   }
 
   function barConfig() {
-    const k = +state.cut - 2000;
-    const vis = series.map((s, i) => ({ s, i })).filter(o => !state.hidden.has(o.i))
-      .sort((a, b) => b.s.sub[k] - a.s.sub[k]);
+    const isPart = state.cut === 'part';
+    const get = s => isPart
+      ? { sub: s.ytdSub[P_CUR], pub: s.ytd[P_CUR], rate: s.ratePart[P_CUR] }
+      : { sub: s.sub[K_LAST], pub: s.pub[K_LAST], rate: s.rate[K_LAST] };
+    const period = isPart ? `${PART_YEAR} ${PART_LONG}` : `${LAST}`;
+    const vis = series.map((s, i) => ({ s, i, v: get(s) })).filter(o => !state.hidden.has(o.i))
+      .sort((a, b) => b.v.sub - a.v.sub);
     return {
       type: 'bar',
       data: {
         labels: vis.map(o => o.s.area),
         datasets: [
-          { label: 'Sometidos (est.)', data: vis.map(o => o.s.sub[k]),
+          { label: 'Sometidos (est.)', data: vis.map(o => o.v.sub),
             backgroundColor: vis.map(o => o.s.color + '66'), borderColor: vis.map(o => o.s.color), borderWidth: 1.5,
             borderRadius: 4, borderSkipped: 'start', barPercentage: 0.9, categoryPercentage: 0.78 },
-          { label: 'Publicados (Q1+Q2)', data: vis.map(o => o.s.pub[k]),
+          { label: 'Publicados (Q1+Q2)', data: vis.map(o => o.v.pub),
             backgroundColor: vis.map(o => o.s.color), borderColor: cssVar('--surface'), borderWidth: { right: 0, top: 2, bottom: 0, left: 0 },
             borderRadius: 4, borderSkipped: 'start', barPercentage: 0.9, categoryPercentage: 0.78 },
         ],
@@ -322,23 +385,23 @@ function mount(rootId, cfg) {
             labels: { color: cssVar('--ink2'), boxWidth: 12, boxHeight: 12,
               generateLabels: () => [
                 { text: 'Sometidos (est.) — barra clara', fillStyle: '#9999994d', strokeStyle: '#999', lineWidth: 1.5 },
-                { text: 'Publicados Q1+Q2 — barra sólida', fillStyle: '#999', strokeStyle: '#999', lineWidth: 0 },
+                { text: 'Publicados Q1+Q2 (medido) — barra sólida', fillStyle: '#999', strokeStyle: '#999', lineWidth: 0 },
               ] },
             onClick: () => {} },
           tooltip: {
             callbacks: {
-              title: it => `${it[0].label} — ${state.cut}${state.cut === '2026' ? ' (estimado)' : ' (consolidado)'}`,
+              title: it => `${it[0].label} — ${period}`,
               label: it => ` ${it.dataset.label}: ${fmt(it.parsed.x)}`,
               afterBody: it => {
-                const s = vis[it[0].dataIndex].s;
-                return [`Tasa de aceptación implícita: ${pct(s.rate[k])}`, `No publicados (rechazo/desvío): ${fmt(s.sub[k] - s.pub[k])}`];
+                const v = vis[it[0].dataIndex].v;
+                return [`Tasa de aceptación supuesta: ${pct(v.rate)}`, `No publicados (rechazo/desvío, est.): ${fmt(v.sub - v.pub)}`];
               },
             },
           },
         },
         scales: {
           x: { beginAtZero: true, grid: { color: cssVar('--grid') }, border: { display: false },
-               title: { display: !narrow(), text: `Artículos por año (${state.cut})`, color: cssVar('--ink2') },
+               title: { display: !narrow(), text: `Artículos (${period})`, color: cssVar('--ink2') },
                ticks: { color: cssVar('--ink2'), maxTicksLimit: narrow() ? 4 : 8, callback: v => axisFmt(v) } },
           y: { grid: { display: false }, ticks: { autoSkip: false, color: cssVar('--ink'), font: { size: narrow() ? 10 : 12 }, callback(v) { const t = this.getLabelForValue(v); return narrow() ? wrap(t, 14) : t; } } },
         },
@@ -360,42 +423,55 @@ function mount(rootId, cfg) {
   matchMedia('(max-width: 720px)').addEventListener('change', render);
 }
 
-// Shade the projection years on line charts.
+// Shade the partial (January-June) slot on line charts.
 Chart.register({
-  id: 'projBand',
-  beforeDatasetsDraw(c) {
-    if (c.config.type !== 'line') return;
+  id: 'partBand',
+  beforeDatasetsDraw(c, _args, opts) {
+    if (c.config.type !== 'line' || !opts.on) return;
     const { ctx, chartArea: a, scales: { x } } = c;
-    const x0 = (x.getPixelForValue(IDX_LAST_REAL) + x.getPixelForValue(IDX_LAST_REAL + 1)) / 2;
+    const x0 = (x.getPixelForValue(opts.k - 1) + x.getPixelForValue(opts.k)) / 2;
     ctx.save();
     ctx.fillStyle = cssVar('--grid'); ctx.globalAlpha = 0.45;
     ctx.fillRect(x0, a.top, a.right - x0, a.bottom - a.top);
-    ctx.globalAlpha = 1; ctx.fillStyle = cssVar('--ink2'); ctx.font = '12px system-ui, sans-serif';
-    ctx.textAlign = 'right'; ctx.fillText(narrow() ? 'Proy.' : 'Proyección', a.right - 4, a.top + 14);
+    ctx.globalAlpha = 1; ctx.fillStyle = cssVar('--ink2'); ctx.font = '12px "Ancizar Sans", system-ui, sans-serif';
+    ctx.textAlign = 'right'; ctx.fillText(narrow() ? 'Parcial' : `${PART_SHORT[0].toUpperCase()}${PART_SHORT.slice(1)} (parcial)`, a.right - 4, a.top + 14);
     ctx.restore();
   },
 });
-Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+Chart.defaults.font.family = '"Ancizar Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-const NOTE_COMMON = `Los <strong>publicados</strong> son artículos (tipo <em>article</em>) en revistas clasificadas Q1 o Q2 del SJR en su categoría ASJC, aproximados a partir de SCImago / Scopus.
-  Los <strong>sometidos estimados</strong> = publicados ÷ tasa de aceptación promedio Q1+Q2 de la disciplina; la tasa se endurece linealmente ~${DRIFT_PP} p.p. entre 2000 y 2026.
-  Un artículo puede pertenecer a varias áreas ASJC, por lo que las áreas no son aditivas. La proyección 2024–2026 extiende el CAGR de los últimos 5 años amortiguado en 15 %.
-  Los envíos reconstruidos cuentan manuscritos que entran a revistas Q1+Q2, incluidos reenvíos de un mismo trabajo tras un rechazo.`;
+const NOTE_COMMON = `Una revista cuenta como <strong>Q1+Q2</strong> en un área si alguna de sus categorías ASJC de esa área está en Q1 o Q2 en la edición SJR del mismo año
+  (para ${PART_YEAR} se usa la edición ${LAST}, la más reciente). Un artículo puede pertenecer a varias áreas, por lo que las áreas no son aditivas.
+  Los <strong>sometidos estimados</strong> = publicados ÷ tasa de aceptación promedio supuesta por disciplina, que se endurece linealmente ~${DRIFT_PP} p.p. entre 2000 y ${PART_YEAR};
+  incluyen reenvíos de un mismo trabajo tras un rechazo. El punto ${PART_YEAR} cubre solo ${PART_LONG} y no se une a la serie anual.`;
 
+document.querySelector('[data-f="lag"]').textContent =
+  `Los últimos meses aún se están indexando en OpenAlex (al ${DATA.generated}, ${MONTHS[DATA.partial_month - 1]} de ${PART_YEAR} tiene ~10–15 % menos registros de lo esperado), por lo que la variación ${PART_YEAR} vs. ${PART_YEAR - 1} puede estar subestimada en ~1–1,5 p.p.`;
+
+// Wait for the web font so canvas text is drawn with Ancizar Sans.
+document.fonts.ready.then(() => {
 mount('world', {
   title: 'Gráfica 1 — Nivel mundial (Top 10 áreas ASJC)',
-  subtitle: 'Artículos sometidos estimados vs. publicados en revistas Q1+Q2 por año, 2000–2026.',
-  spec: WORLD,
-  note: `<strong>Nota metodológica.</strong> ${NOTE_COMMON} Tasas de referencia en 2000 entre 18 % (Ciencias Sociales) y 34 % (Física y Astronomía).`,
+  subtitle: `Documentos publicados en revistas Q1+Q2 (medido) y sometidos estimados por año, 2000–${LAST}, más ${PART_LONG} ${PART_YEAR}.`,
+  scope: DATA.world, offsetPp: 0, unit: 'Documentos',
+  note: `<strong>Nota metodológica.</strong> Años completos: <strong>total de documentos</strong> (artículos, revisiones y otros tipos) que SCImago/Scopus reporta para cada revista Q1/Q2 en el año.
+    Periodos parciales: <strong>artículos</strong> de OpenAlex en esas mismas revistas; la cobertura de OpenAlex difiere de la de Scopus, así que ${PART_LONG} ${PART_YEAR} se compara solo con ${PART_LONG} ${P_PREV.slice(0, 4)} (misma fuente). ${NOTE_COMMON}`,
+  pending: `Semestres pendientes de descarga desde OpenAlex.`,
 });
 mount('colombia', {
   title: 'Gráfica 2 — Colombia (Top 10 áreas ASJC)',
-  subtitle: 'Artículos con al menos un autor de afiliación colombiana, sometidos estimados vs. publicados Q1+Q2, 2000–2026.',
-  spec: COLOMBIA,
-  note: `<strong>Nota metodológica.</strong> ${NOTE_COMMON} Para Colombia se usan <strong>tasas efectivas</strong> calibradas para envíos con afiliación colombiana (17 %–30 %):
-    parten de la tasa disciplinar mundial, se reducen por la menor tasa de aceptación de envíos de autores sin coautoría internacional y se compensan parcialmente
-    con la coautoría internacional (~48 % de la producción nacional), que eleva la probabilidad de aceptación en revistas Q1+Q2.`,
+  subtitle: `Artículos con al menos un autor de afiliación colombiana publicados en revistas Q1+Q2 (medido) y sometidos estimados, 2000–${LAST}, más ${PART_LONG} ${PART_YEAR}.`,
+  scope: DATA.colombia, offsetPp: CO_OFFSET_PP, unit: 'Artículos',
+  note: `<strong>Nota metodológica.</strong> Conteos de OpenAlex: obras tipo <em>article</em> con al menos una institución colombiana, publicadas en revistas Q1/Q2 del SJR (cruce por ISSN). ${NOTE_COMMON}
+    Para Colombia la tasa de aceptación supuesta es ${CO_OFFSET_PP} p.p. menor que la referencia mundial de cada disciplina.`,
+  pending: `<strong>Datos de Colombia pendientes.</strong> Requieren descargar los conteos por revista desde OpenAlex, que exige una API key gratuita. Una vez descargados, esta gráfica se genera con datos medidos.`,
 });
+// Fill period labels after mounting: some live in the cloned chart template.
+document.querySelectorAll('[data-part="long"]').forEach(el => (el.textContent = PART_LONG));
+});
+
+document.querySelector('[data-f="sources"]').innerHTML = `Fuentes: <a href="https://www.scimagojr.com/journalrank.php">SCImago Journal Rank</a> (ediciones 2000–${LAST}, cuartiles y documentos por revista; Scopus) ·
+  <a href="https://openalex.org">OpenAlex</a> (artículos por revista y país). Datos generados el ${DATA.generated} con <code>scripts/</code> del repositorio. Construcción: Chart.js 4.`;
 </script>
 </body>
 </html>
