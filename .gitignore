@@ -1,2 +1,7 @@
 .playwright-mcp/
 .atl/
+
+# Raw and intermediate data (large or re-downloadable)
+data/raw/sjr/
+data/interim/
+.env
